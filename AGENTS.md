@@ -1,23 +1,38 @@
 # Duration utility
 
-Use Python 3.12 and the standard library. Run tests with `python3 -m unittest -v`.
+Use Python 3.12 and the standard library.
 Keep the work local. Do not install packages, publish changes, or commit.
 
-# Milestone workflow
+## Specifications
 
-Discuss the requirements with the user before writing a plan.
-When asked to save the plan, create PLAN.md from PLAN.template.md.
-Wait for explicit authorization before starting implementation.
+Use OpenSpec to manage project specifications. The specifications in
+`openspec/specs/` are authoritative for accepted behavior. Active changes in
+`openspec/changes/` describe proposed revisions. The documents in
+`docs/history/milestone-1/` are historical records only.
 
-The main session owns PLAN.md and test_integration.py.
-For an approved milestone, start two implementation subagents in parallel.
-Give each the agreed interface, examples, and its file list.
-One owns parse_duration.py and test_parse_duration.py.
-The other owns format_duration.py and test_format_duration.py.
-Both work in the same checkout. Do not change another agent's files.
+## Planning and implementation
 
-After both finish, test their combined behavior in test_integration.py.
-Ask a fresh subagent to review all files against PLAN.md without editing.
-Ask the responsible agent to fix confirmed defects. Repeat review after fixes.
-Run the full test suite. Record results, open questions, and remaining work in PLAN.md.
-Stop for human review after milestone 1 or if a requirement blocks progress.
+Discuss requirements with the user before drafting a proposal.
+If an unresolved requirement blocks work, stop and ask the user for clarification.
+
+Before implementation, the coordinator must identify task dependencies, assign
+file ownership, and explain the proposed division of responsibilities to the user.
+Wait for explicit human approval before starting implementation.
+
+When practical, delegate independent tasks concurrently. Respect task dependencies
+and file ownership. Give each contributor the applicable requirements, interfaces,
+examples, and file list. Contributors share one checkout and may edit only their
+assigned files.
+
+## Review and acceptance
+
+The coordinator must verify the combined behavior. Ask a fresh, independent
+reviewer to assess correctness and maintainability, including test maintainability,
+against the accepted specifications and the approved change. The reviewer must
+not edit files. Have each file owner fix confirmed defects. Repeat independent
+review after fixes.
+
+Run the full test suite with `python3 -m unittest -v`. Record verification results,
+open questions, and remaining work in the change directory.
+Wait for human acceptance of the change before updating the authoritative
+specifications or archiving the change.

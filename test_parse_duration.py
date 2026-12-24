@@ -42,6 +42,21 @@ class ParseDurationTests(unittest.TestCase):
                     self.assertEqual(parse_duration("1" + name), seconds)
                     self.assertEqual(parse_duration("2" + name.title()), 2 * seconds)
 
+    def test_unit_names_ignore_ascii_case(self):
+        self.assertEqual(parse_duration("1wEeK"), 604800)
+
+    def test_unit_names_reject_non_ascii_letters(self):
+        with self.assertRaises(DurationError):
+            parse_duration("1wee\N{KELVIN SIGN}")
+
+    def test_decimal_point_after_unit_starts_next_quantity(self):
+        self.assertEqual(parse_duration("1h.5m"), 3630)
+
+    def test_reject_period_after_unit_without_valid_quantity(self):
+        for text in ("1h.", "1h.m", "1h. 5m"):
+            with self.subTest(text=text), self.assertRaises(DurationError):
+                parse_duration(text)
+
     def test_round_once_after_adding(self):
         for text, expected in (
             ("0.4s 0.4s", 1),
