@@ -4,20 +4,10 @@ import re
 from decimal import Decimal
 from fractions import Fraction
 
+from _duration_units import lookup_unit
 from errors import DurationError
 
 
-_SECONDS = {
-    name: seconds
-    for seconds, names in (
-        (604800, "w wk wks week weeks"),
-        (86400, "d day days"),
-        (3600, "h hr hrs hour hours"),
-        (60, "m min mins minute minutes"),
-        (1, "s sec secs second seconds"),
-    )
-    for name in names.split()
-}
 _TERM = re.compile(r"([0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*([A-Za-z]+)\s*")
 
 
@@ -39,12 +29,12 @@ def parse_duration(text: str) -> int:
         match = _TERM.match(text, position)
         if not match:
             raise DurationError("Expected a quantity and a duration unit")
-        quantity, unit = match.groups()
-        seconds = _SECONDS.get(unit.lower())
-        if seconds is None:
-            raise DurationError(f"Unknown duration unit {unit!r}")
+        quantity, name = match.groups()
+        unit = lookup_unit(name)
+        if unit is None:
+            raise DurationError(f"Unknown duration unit {name!r}")
         # Decimal reads the digits exactly. Fraction keeps the sum exact.
-        total += Fraction(Decimal(quantity)) * seconds
+        total += Fraction(Decimal(quantity)) * unit.seconds
         position = match.end()
 
     return sign * int(total + Fraction(1, 2))

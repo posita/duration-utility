@@ -1,2 +1,2 @@
 class DurationError(ValueError):
-    """The input string does not represent a valid duration."""
+    """The duration text or a formatting option is invalid."""

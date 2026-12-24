@@ -1,4 +1,5 @@
 import unittest
+from itertools import product
 
 from format_duration import format_duration
 from parse_duration import parse_duration
@@ -10,11 +11,20 @@ class DurationIntegrationTests(unittest.TestCase):
         for unit in (1, 60, 3600, 86400, 604800):
             values.update((unit - 1, unit, unit + 1))
 
-        for value in sorted(values):
-            for seconds in (value, -value):
-                text = format_duration(seconds)
-                with self.subTest(text=text):
-                    self.assertEqual(parse_duration(text), seconds)
+        values.update({-value for value in values})
+        options = [{}]
+        for style, unit in product(("compact", "long"), ("w", "d", "h", "m", "s")):
+            options.append({"style": style, "largest_unit": unit})
+
+        for seconds, config in product(sorted(values), options):
+            text = format_duration(seconds, **config)
+            with self.subTest(text=text, **config):
+                self.assertEqual(parse_duration(text), seconds)
+
+    def test_normalize_configured_output(self):
+        text = format_duration(5400, style="long", largest_unit="minutes")
+        self.assertEqual(text, "90 minutes")
+        self.assertEqual(format_duration(parse_duration(text)), "1h30m")
 
     def test_normalization(self):
         cases = {
