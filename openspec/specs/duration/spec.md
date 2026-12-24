@@ -2,8 +2,9 @@
 
 ## Purpose
 
-Convert human-readable durations to integer seconds and format integer seconds as compact text.
-The library uses fixed units. Calendar arithmetic, months, years, localization, configurable output,
+Convert human-readable durations to integer seconds and format integer seconds in compact or long form.
+Callers can select the largest unit without losing precision.
+The library uses fixed units. Calendar arithmetic, months, years, localization,
 command-line interfaces, packaging, and distribution are outside its scope.
 
 ## Requirements
@@ -13,7 +14,7 @@ command-line interfaces, packaging, and distribution are outside its scope.
 The library SHALL expose these signatures through the indicated modules.
 
 - `parse_duration.py` provides `parse_duration(text: str) -> int`.
-- `format_duration.py` provides `format_duration(seconds: int) -> str`.
+- `format_duration.py` provides `format_duration(seconds: int, *, style: str = "compact", largest_unit: str = "week") -> str`.
 - `errors.py` provides `DurationError`, a subclass of `ValueError`.
 
 #### Scenario: Import the public interface
@@ -30,7 +31,7 @@ from parse_duration import parse_duration
 ### Requirement: Argument types
 
 The parser SHALL raise `TypeError` for non-string arguments.
-The formatter SHALL raise `TypeError` for non-integers and for booleans.
+The formatter SHALL raise `TypeError` for non-integer or boolean seconds and for non-string options.
 Exception messages are outside the public interface.
 
 #### Scenario: Incorrect argument types
@@ -42,7 +43,7 @@ Exception messages are outside the public interface.
 
 The parser SHALL accept only the listed unit names. Each name SHALL contain only ASCII letters (`A`–`Z`, `a`–`z`).
 The parser SHALL ignore ASCII letter case. Singular and plural forms are valid for any quantity.
-Both functions SHALL use these values. The formatter SHALL use these abbreviations.
+Both functions SHALL use these values. The compact style SHALL use these abbreviations. The default formatter SHALL use weeks as its largest unit.
 
 #### Scenario: Unit conversions
 
@@ -182,11 +183,11 @@ It SHALL round halfway values away from zero. A negative total that rounds to ze
 
 ### Requirement: Normalized output
 
-The formatter SHALL return `0s` for zero and one unique string per integer.
+By default, the formatter SHALL return `0s` for zero and one unique string per integer.
 For the absolute value, it SHALL take as many whole weeks, days, hours, minutes, then seconds
 as fit the remainder. It SHALL emit terms in this order, omit zero counts and use each lowercase abbreviation once at most.
-Each decimal count SHALL precede its unit without leading zeros. No whitespace or separators are permitted.
-Negative values SHALL have one leading minus. Positive values SHALL have no sign.
+Each decimal count SHALL precede its unit without leading zeros. Use no whitespace or separators.
+Use one leading minus for negatives and no sign for positives.
 
 #### Scenario: Format signed seconds and unit boundaries
 
@@ -219,7 +220,7 @@ Negative values SHALL have one leading minus. Positive values SHALL have no sign
 
 ### Requirement: Range and precision
 
-Neither function SHALL impose a maximum duration. The parser SHALL impose no decimal precision limit.
+For every formatting configuration, neither function SHALL impose a maximum duration. The parser SHALL impose no decimal precision limit.
 Python and available system resources determine practical limits.
 
 #### Scenario: Large week count
@@ -229,8 +230,8 @@ Python and available system resources determine practical limits.
 
 ### Requirement: Round trips and normalization
 
-For every supported integer number of seconds `n`, the functions SHALL satisfy
-`parse_duration(format_duration(n)) == n`.
+For every supported integer number of seconds `n` and every valid option combination, the functions SHALL satisfy
+`parse_duration(format_duration(n, **options)) == n`.
 For every accepted string `text`, `format_duration(parse_duration(text))` SHALL produce
 the normalized representation of the rounded total. Repeating this operation SHALL preserve the normalized output exactly.
 
@@ -257,6 +258,55 @@ the normalized representation of the rounded total. Repeating this operation SHA
 | `0.4s 0.4s` | `1s` |
 | `-2.5s` | `-3s` |
 | `-0.1s` | `0s` |
+
+#### Scenario: Normalize configured output
+
+- **WHEN** a caller formats 5400 seconds with style `long` and largest unit `minutes`
+- **THEN** the result is `90 minutes`
+- **AND** parsing the result gives 5400 seconds
+- **AND** formatting that value with default options gives `1h30m`
+
+### Requirement: Formatting options
+
+The formatter SHALL validate both options even for zero. It SHALL accept only the exact styles `compact` and `long`. It SHALL accept exactly one parser unit name for `largest_unit`, with the same ASCII case rules. Neither option permits surrounding whitespace. Invalid strings SHALL raise `DurationError`.
+
+#### Scenario: Reject invalid options for zero
+
+- **WHEN** a caller formats zero with style `"LONG"`, `" long "` or `"verbose"`, or largest unit `""`, `" minute "`, `"1m"`, `"weeK"` or `"month"`
+- **THEN** each call raises `DurationError`
+
+#### Scenario: Reject incorrect types and positional options
+
+- **WHEN** a caller supplies either option as a positional argument or passes `None`, `True` or `60` for either option
+- **THEN** each call raises `TypeError`
+
+### Requirement: Largest unit
+
+For both styles the formatter SHALL decompose the absolute value in descending order from the selected unit through seconds. It SHALL take as many whole units as fit at each step and omit zero counts for nonzero durations. The selected alias SHALL have no effect on spelling. Compact output SHALL follow all normalized output rules except the starting unit.
+
+#### Scenario: Limit the largest unit without forcing its presence
+
+- **WHEN** a caller formats each row with the indicated options
+- **THEN** the result matches the output exactly
+
+| Seconds | Style | Largest unit | Output |
+|---:|---|---|---|
+| 90 | compact | hour | `1m30s` |
+| 5400 | compact | min | `90m` |
+| 5401 | long | MINS | `90 minutes 1 second` |
+| 604800 | compact | day | `7d` |
+| 172801 | long | HRS | `48 hours 1 second` |
+| -60 | compact | second | `-60s` |
+| 0 | compact | d | `0s` |
+
+### Requirement: Long style
+
+The formatter SHALL write each count in decimal without leading zeros, followed by the lowercase English unit name. It SHALL use the singular only for a count of one. It SHALL use one ASCII space between count and name and between terms. It SHALL add only one leading minus for negative durations and no sign otherwise. Zero SHALL produce `0 seconds` for every largest unit.
+
+#### Scenario: Write long durations with the default largest unit
+
+- **WHEN** a caller formats 0, 5400, 172801 and -788645 seconds with style `long`
+- **THEN** the results are `0 seconds`, `1 hour 30 minutes`, `2 days 1 second` and `-1 week 2 days 3 hours 4 minutes 5 seconds`, respectively
 
 ## Implementation constraints
 
