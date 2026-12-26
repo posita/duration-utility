@@ -1,7 +1,7 @@
 # Duration utility
 
 Use Python 3.12 and the standard library.
-Keep the work local. Do not install packages, publish changes, or commit.
+Do not install packages.
 
 ## Specifications
 
@@ -10,29 +10,42 @@ Use OpenSpec to manage project specifications. The specifications in
 `openspec/changes/` describe proposed revisions. The documents in
 `docs/history/milestone-1/` are historical records only.
 
-## Planning and implementation
+## Milestone approval
 
-Discuss requirements with the user before drafting a proposal.
-If an unresolved requirement blocks work, stop and ask the user for clarification.
+Discuss requirements with the user before drafting an OpenSpec proposal.
+Obtain human approval of the milestone scope, proposed changes, and acceptance
+criteria before implementation. Within that scope, agents may plan, implement,
+review, and merge work without further approval. Ask the user to resolve blocking
+requirements or approve scope changes. Pause only affected work.
 
-Before implementation, the coordinator must identify task dependencies, assign
-file ownership, and explain the proposed division of responsibilities to the user.
-Wait for explicit human approval before starting implementation.
+## GitHub issues and pull requests
 
-When practical, delegate independent tasks concurrently. Respect task dependencies
-and file ownership. Give each contributor the applicable requirements, interfaces,
-examples, and file list. Contributors share one checkout and may edit only their
-assigned files.
+The coordinator groups issues by milestone. Before work starts, record each
+issue's requirements, acceptance criteria, dependencies, interfaces, examples,
+and file owners. Link the relevant OpenSpec change. Keep issue status and
+blockers current. Delegate independent issues concurrently when practical.
 
-## Review and acceptance
+Use a separate branch and worktree per concurrent issue. Edit only assigned
+files. Sign every commit, push the branch, and open a pull request (PR) that
+links and closes the issue. Include verification results.
 
-The coordinator must verify the combined behavior. Ask a fresh, independent
-reviewer to assess correctness and maintainability, including test maintainability,
-against the accepted specifications and the approved change. The reviewer must
-not edit files. Have each file owner fix confirmed defects. Repeat independent
-review after fixes.
+## Review and merge
 
-Run the full test suite with `python3 -m unittest -v`. Record verification results,
-open questions, and remaining work in the change directory.
-Wait for human acceptance of the change before updating the authoritative
-specifications or archiving the change.
+For each PR, have a fresh reviewer who did not contribute to it assess
+correctness and maintainability, including test maintainability, against the
+accepted specifications and approved change. Reviewers must not edit files.
+Record findings and the review decision on the PR. File owners fix confirmed
+defects. Repeat independent review after changes.
+
+Agents may merge only after dependencies are merged, findings are resolved,
+an independent reviewer approves the current revision, required checks pass,
+and `python3 -m unittest -v` passes. Preserve signed commits when merging.
+
+## Milestone acceptance
+
+The coordinator verifies combined behavior on the merged milestone against
+the acceptance criteria and reruns the full suite with `python3 -m unittest -v`.
+Record results, open questions, and remaining work in each change directory.
+Present the completed milestone to the user with issue and PR links and
+verification results. Wait for human acceptance before updating authoritative
+specifications or archiving changes.
