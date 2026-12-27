@@ -17,7 +17,6 @@ open questions, and remaining work in the PR.
 
 ## Milestone approval
 
-Discuss requirements with the user before drafting an OpenSpec proposal.
 Obtain human approval of the milestone scope, proposed changes, and acceptance
 criteria before implementation. Within that scope, agents may plan, implement,
 review, and merge work without further approval. Ask the user to resolve blocking
@@ -25,9 +24,14 @@ requirements or approve scope changes. Pause only affected work.
 
 ## GitHub issues and pull requests
 
-The coordinator groups issues by milestone. Before work starts, record each
-issue's requirements, acceptance criteria, dependencies, interfaces, examples,
-and file owners. Link any applicable OpenSpec change. Keep issue status and
+The coordinator splits each milestone into issues, normally one independently
+reviewable pull request (PR) per issue. After its dependencies merge, each PR
+must be safe to merge and leave `main` functional without later PRs.
+Group changes that cannot safely merge separately.
+
+Before work starts, record each issue's requirements, acceptance criteria,
+dependencies, interfaces, examples, and file owners.
+Link any applicable OpenSpec change. Keep issue status and
 blockers current. Delegate independent issues concurrently when practical.
 
 Start every agent-authored GitHub issue body, PR body, comment, and review
@@ -40,8 +44,7 @@ before review and merge, and push each revision. Preserve local work and
 pause affected work on unexpected divergence.
 
 Use a separate branch and worktree per concurrent issue. Edit only assigned
-files. Sign every commit and open a pull request (PR) that
-links and closes the issue. Include verification results.
+files. Sign every commit. Include verification results and a closing link to the issue in the PR.
 
 ## Review and merge
 
